@@ -1,0 +1,198 @@
+"""Constants, styles and datafreeze loaders shared by the paper figure scripts.
+
+Every figure reads its data from the datafreeze (``FREEZE_DIR``) only: no network access, no cache.
+Figures are written as PDF and PNG to ``figures/pdf/`` and ``figures/png/``.
+"""
+
+import argparse
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # figure scripts run headless
+
+import cnsplots as cns  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+# --- paths ----------------------------------------------------------------------------------------
+FIGURES_DIR = Path(__file__).resolve().parents[1]   # paper/figures
+PAPER_DIR = FIGURES_DIR.parent                       # paper
+FREEZE_DIR = PAPER_DIR / "datafreeze_261210"
+FORMATS = ("pdf", "png")                             # each written to <outdir>/<format>/
+
+# --- journal format -------------------------------------------------------------------------------
+# Figures are made at their final print size: one column ~85-86 mm or two columns ~170-178 mm wide,
+# text at least 6 pt (sans-serif), line art at 600-1200 DPI or vector (PDF).
+SINGLE_WIDTH = 85        # mm: one-column figure
+FULL_WIDTH = 174         # mm: two-column figure
+FONT_SIZE = 7            # pt: titles and axis labels
+SMALL_FONT_SIZE = 6      # pt: tick labels, legends and value labels (the journal's minimum)
+PANEL_LABEL_SIZE = 8     # pt: bold panel letters
+cns.settings.title_fontsize = FONT_SIZE        # cnsplots applies both when a figure is created
+cns.settings.legend_fontsize = SMALL_FONT_SIZE
+
+# --- figure defaults (each figure script can override them on the command line) -------------------
+WIDTH, HEIGHT = SINGLE_WIDTH, 60  # mm
+DPI = 600                         # resolution of the PNG and of rasterized content in the PDF
+
+# --- time axis ------------------------------------------------------------------------------------
+START_YEAR, END_YEAR = 2010, 2026  # earlier years form the starting baseline
+YEARS = list(range(START_YEAR, END_YEAR + 1))
+
+# --- colours --------------------------------------------------------------------------------------
+NEUTRAL = "#9ca3af"   # reference series (e.g. all NCBI assemblies)
+INK = "#111111"       # main series
+PERCENT = "#8b0000"   # percentages on a right-hand axis
+GRID = "#e5e5e5"
+
+# annotations.csv source_file_info.database -> (display label, colour), in legend order
+SOURCES = {
+    "RefSeq": ("RefSeq", "#10b981"),
+    "Ensembl": ("Ensembl", "#6366f1"),
+    "GenBank": ("GenBank", "#f59e0b"),
+    "CommunityRegistry": ("Community registry", "#dc2626"),
+}
+
+# --- sizes (points) -------------------------------------------------------------------------------
+LINEWIDTH = 1.2
+PANEL_GAP = 3     # mm between side-by-side panels (each also keeps 1 mm inside its own edge)
+
+
+# --- datafreeze -----------------------------------------------------------------------------------
+
+def load(table, columns=None):
+    """Read ``<FREEZE_DIR>/<table>.csv`` as strings, keeping only ``columns`` if given.
+
+    Tables: annotations, annotation_features_statistics, assemblies, taxons, ncbi_genbank_assemblies.
+    """
+    return pd.read_csv(FREEZE_DIR / f"{table}.csv", usecols=columns, dtype=str)
+
+
+def assembly_key(accessions):
+    """``GCF_000001405.40`` -> ``000001405.40``: GCA_/GCF_ copies of one assembly version share it."""
+    return accessions.str.replace(r"^GC[AF]_", "", regex=True)
+
+
+def accession_key(accessions):
+    """``GCA_000001405.29`` -> ``000001405``: as ``assembly_key``, but versions are merged too.
+
+    This is how the paper identifies an assembly everywhere (figures 1-2, table 1). The GCA_ and
+    GCF_ copies of an assembly share their accession number but not always their version
+    (GRCh38.p14 is GCA_000001405.29 and GCF_000001405.40), so only this key pairs them reliably;
+    in the datafreeze it agrees with NCBI's paired_assembly_accession for every paired assembly.
+    """
+    return assembly_key(accessions).str.split(".").str[0]
+
+
+def year(dates):
+    """Year of ISO dates (``2018-10-31`` or ``2018-10-31T00:00:00``) as integers."""
+    return dates.str[:4].astype(int)
+
+
+def cumulative(years, index=YEARS):
+    """Running count of ``years`` (one value per item) at each of ``index``; earlier years included."""
+    counts = years.value_counts()
+    baseline = counts[counts.index < index[0]].sum()
+    return counts.reindex(index, fill_value=0).cumsum() + baseline
+
+
+# --- axes -----------------------------------------------------------------------------------------
+
+def thousands(axis):
+    """Format an axis (``ax.xaxis``/``ax.yaxis``) as integers with thousands separators."""
+    axis.set_major_formatter(lambda v, _: f"{int(v):,}")
+
+
+def percent(axis):
+    axis.set_major_formatter(lambda v, _: f"{v:g}%")
+
+
+def ygrid(ax):
+    ax.grid(axis="y", color=GRID, linewidth=0.5)
+    ax.set_axisbelow(True)
+
+
+def panel_label(target, label):
+    """Bold panel letter in the top-left corner of a figure or subfigure."""
+    target.text(0, 1, label, ha="left", va="top", fontsize=PANEL_LABEL_SIZE,
+                fontweight=cns.settings.panel_label_fontweight)
+
+
+def fit_axes(fig, ax, pad_mm=1.0):
+    """Move the edges of ``ax`` (and its twins) so every artist ends ``pad_mm`` inside the figure.
+
+    The exported file then has exactly the figure size, with nothing cut off.
+    """
+    pad = pad_mm / 25.4
+    width, height = fig.get_size_inches()
+    for _ in range(3):  # tick labels can change as the axes move: settle in a few passes
+        fig.canvas.draw()
+        bb = fig.get_tightbbox(fig.canvas.get_renderer())  # inches
+        pos = ax.get_position()
+        x0, x1 = pos.x0 * width + pad - bb.x0, pos.x1 * width - (bb.x1 - (width - pad))
+        y0, y1 = pos.y0 * height + pad - bb.y0, pos.y1 * height - (bb.y1 - (height - pad))
+        ax.set_position([x0 / width, y0 / height, (x1 - x0) / width, (y1 - y0) / height])
+    return ax
+
+
+def panels(fig, width_ratios):
+    """Side-by-side subfigures of ``fig``, one per ``width_ratios`` entry, ``PANEL_GAP`` mm apart."""
+    gap = PANEL_GAP / 25.4                                   # inches
+    n = len(width_ratios)
+    mean_width = (fig.get_figwidth() - gap * (n - 1)) / n    # inches
+    return fig.subfigures(1, n, width_ratios=width_ratios, wspace=gap / mean_width)
+
+
+def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3):
+    """Draw ``subfig`` with ``draw(subfig)``, with margins that end its artists ``pad_mm`` inside it.
+
+    Every side is fitted, so a panel never spills into its neighbours. Margins are measured, not
+    set as fractions, so the layout holds at any figure size: text keeps its size in points while
+    the axes shrink or grow. Each pass clears the subfigure, draws it with the current margins and
+    measures how far its artists overflow; the last pass is kept. Drawing from scratch, rather than
+    moving drawn axes, suits plots that place their own axes (e.g. UpSet plots).
+    """
+    pad = pad_mm / 25.4 * fig.dpi  # display pixels, like both boxes below
+    margins = {"left": 0, "right": 1, "bottom": 0, "top": 1}
+    for i in range(passes + 1):
+        subfig.clear()
+        subfig.subplots_adjust(**margins)
+        result = draw(subfig)
+        if i == passes:
+            return result
+        fig.canvas.draw()
+        content = subfig.get_tightbbox(fig.canvas.get_renderer())  # pixels (a Figure's would be inches)
+        box = subfig.bbox
+        margins["left"] += (box.x0 + pad - content.x0) / box.width
+        margins["right"] -= (content.x1 - (box.x1 - pad)) / box.width
+        margins["bottom"] += (box.y0 + pad - content.y0) / box.height
+        margins["top"] -= (content.y1 - (box.y1 - pad)) / box.height
+
+
+# --- scripts --------------------------------------------------------------------------------------
+
+def cli(doc, width=WIDTH, height=HEIGHT, add_arguments=None):
+    """Parse the options every figure script takes: --width, --height (mm), --dpi and --outdir.
+
+    ``width`` and ``height`` are the figure's default size. ``add_arguments(parser)``, if given,
+    adds the script's own options.
+    """
+    parser = argparse.ArgumentParser(description=doc, formatter_class=argparse.RawDescriptionHelpFormatter)
+    if add_arguments:
+        add_arguments(parser)
+    parser.add_argument("--width", type=float, default=width, help=f"figure width in mm (default {width})")
+    parser.add_argument("--height", type=float, default=height, help=f"figure height in mm (default {height})")
+    parser.add_argument("--dpi", type=float, default=DPI, help=f"PNG resolution (default {DPI})")
+    parser.add_argument("--outdir", type=Path, default=FIGURES_DIR,
+                        help="output directory, with one subfolder per format (default figures/)")
+    return parser.parse_args()
+
+
+def save(fig, name, outdir=FIGURES_DIR, dpi=DPI):
+    """Write the full ``fig`` (no cropping) to ``<outdir>/<format>/<name>.<format>`` and close it."""
+    for fmt in FORMATS:
+        path = Path(outdir) / fmt / f"{name}.{fmt}"
+        cns.savefig(path, fig=fig, dpi=dpi, transparent=False, bbox_inches=None)
+        print(f"Saved {path}")
+    plt.close(fig)

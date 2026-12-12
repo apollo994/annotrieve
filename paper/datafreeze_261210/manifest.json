@@ -1,0 +1,130 @@
+{
+  "api": "https://genome.crg.es/annotrieve/api/v0",
+  "page_size": 1000,
+  "started_at": "2026-12-10T15:12:36.785520+00:00",
+  "calls": {
+    "annotations": {
+      "method": "POST",
+      "url": "https://genome.crg.es/annotrieve/api/v0/annotations",
+      "body": {
+        "sort_by": "annotation_id",
+        "sort_order": "asc"
+      },
+      "key": "annotation_id",
+      "total": 19436,
+      "retrieved_at": "2026-12-10T15:12:36.785615+00:00"
+    },
+    "assemblies": {
+      "method": "POST",
+      "url": "https://genome.crg.es/annotrieve/api/v0/assemblies",
+      "body": {
+        "sort_by": "assembly_accession",
+        "sort_order": "asc"
+      },
+      "key": "assembly_accession",
+      "total": 17421,
+      "retrieved_at": "2026-12-10T15:13:17.269961+00:00"
+    },
+    "taxons": {
+      "method": "POST",
+      "url": "https://genome.crg.es/annotrieve/api/v0/taxons",
+      "body": {
+        "sort_by": "taxid",
+        "sort_order": "asc"
+      },
+      "key": "taxid",
+      "total": 20856,
+      "retrieved_at": "2026-12-10T15:13:26.831738+00:00"
+    }
+  },
+  "files": {
+    "annotation_features_statistics.csv": {
+      "bytes": 19686056,
+      "sha256": "02c2457d8587a3f4a913a3b621c892a42542388db5ddd1691cd3eace4703a689"
+    },
+    "annotations.csv": {
+      "bytes": 23494397,
+      "sha256": "efb63e5edf8984ec40a4b7dffcea1f304a693df847d161bb530b90a979197600"
+    },
+    "annotations.json": {
+      "bytes": 81475022,
+      "sha256": "e1c9894f2d7ae3c71dc38d674360bb91a3c11fc24c2ecbe771ffdfc2e8d9424a"
+    },
+    "assemblies.csv": {
+      "bytes": 11972884,
+      "sha256": "5ca5874da2991fbbb4bbb6c00b31fd953d9edbaea6a1f6295c818add2a4054d6"
+    },
+    "assemblies.json": {
+      "bytes": 26288764,
+      "sha256": "73852012c462c9bc21742f950d79e30a1e66e9c97342356084a0adb7cd6a1d92"
+    },
+    "taxons.csv": {
+      "bytes": 28139565,
+      "sha256": "4b5e30b961384c73147625f25e896f6e11bb62c9f963feab8227fe1bc1da0006"
+    },
+    "taxons.json": {
+      "bytes": 30757618,
+      "sha256": "9439802bb3a475f58b590890241c39f916ba83a9ce11718789fc144e8a46f39d"
+    },
+    "ncbi_genbank_assemblies.csv": {
+      "bytes": 6553240,
+      "sha256": "b60201339a41b6d9dd3ebe7ae8ed2c889ddaf1ff1d1f6602848b7c8d932b5c1a"
+    }
+  },
+  "finished_at": "2026-12-10T15:13:59.047334+00:00",
+  "ncbi": {
+    "retrieved_at": "2026-12-10T15:58:44.039744+00:00",
+    "version_status": "latest",
+    "total": 73077,
+    "sources": {
+      "fungi": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/fungi/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:11:01 GMT",
+        "bytes": 10773778,
+        "sha256": "2141f5bd68b087e4545c701c1237e29fcd0c383dff0de3f17e5c715db3628f0b",
+        "assemblies": 27038,
+        "latest": 27038
+      },
+      "invertebrate": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/invertebrate/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:10:53 GMT",
+        "bytes": 6458402,
+        "sha256": "99c59966e18b506e9fc0b2d9d77d14ac2828034b2da517a527773e3a1fc419a0",
+        "assemblies": 16494,
+        "latest": 16494
+      },
+      "plant": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/plant/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:10:52 GMT",
+        "bytes": 4109075,
+        "sha256": "ac2ba438b29ee96cad7f41b4292d1da8913594e78a81cc020cb4360d71b9ae04",
+        "assemblies": 10520,
+        "latest": 10520
+      },
+      "protozoa": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/protozoa/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:10:53 GMT",
+        "bytes": 1283953,
+        "sha256": "ec3061641bde2f270f174d6c35453d052cf5d6901c325e250320332210cd5c28",
+        "assemblies": 3134,
+        "latest": 3134
+      },
+      "vertebrate_mammalian": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/vertebrate_mammalian/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:10:35 GMT",
+        "bytes": 2267631,
+        "sha256": "2e56267e207834cf29dbe067c8cf0871bedb4f3b45e3207ed0d80cc0a3efeae5",
+        "assemblies": 5762,
+        "latest": 5762
+      },
+      "vertebrate_other": {
+        "url": "https://ftp.ncbi.nlm.nih.gov/genomes/genbank/vertebrate_other/assembly_summary.txt",
+        "last_modified": "Wed, 09 Dec 2026 01:11:01 GMT",
+        "bytes": 4043138,
+        "sha256": "05eb431e09e80de1d8f78f3d924c5ad618f1b9d27e4e493940e486125a37578c",
+        "assemblies": 10129,
+        "latest": 10129
+      }
+    }
+  }
+}
