@@ -54,6 +54,14 @@ SOURCES = {
     "CommunityRegistry": ("Community registry", "#dc2626"),
 }
 
+# annotations.csv busco.<key> -> (label, colour), in stacking order (bottom to top)
+BUSCO = {
+    "single_copy": ("Complete, single-copy", "#56B4E9"),
+    "duplicated": ("Complete, duplicated", "#3492C7"),
+    "fragmented": ("Fragmented", "#F0E442"),
+    "missing": ("Missing", "#F04442"),
+}
+
 # --- sizes (points) -------------------------------------------------------------------------------
 LINEWIDTH = 1.2
 PANEL_GAP = 3     # mm between side-by-side panels (each also keeps 1 mm inside its own edge)
@@ -136,12 +144,18 @@ def fit_axes(fig, ax, pad_mm=1.0):
     return ax
 
 
-def panels(fig, width_ratios):
-    """Side-by-side subfigures of ``fig``, one per ``width_ratios`` entry, ``PANEL_GAP`` mm apart."""
+def panels(fig, ratios, vertical=False):
+    """Subfigures of ``fig``, one per ``ratios`` entry, ``PANEL_GAP`` mm apart.
+
+    Side by side (``ratios`` are widths), or stacked top to bottom with ``vertical`` (heights).
+    """
     gap = PANEL_GAP / 25.4                                   # inches
-    n = len(width_ratios)
-    mean_width = (fig.get_figwidth() - gap * (n - 1)) / n    # inches
-    return fig.subfigures(1, n, width_ratios=width_ratios, wspace=gap / mean_width)
+    n = len(ratios)
+    size = fig.get_figheight() if vertical else fig.get_figwidth()
+    space = gap / ((size - gap * (n - 1)) / n)               # gap as a fraction of the mean panel
+    if vertical:
+        return fig.subfigures(n, 1, height_ratios=ratios, hspace=space)
+    return fig.subfigures(1, n, width_ratios=ratios, wspace=space)
 
 
 def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3):
