@@ -93,6 +93,45 @@ def accession_key(accessions):
     return assembly_key(accessions).str.split(".").str[0]
 
 
+def species_from_taxonomy(taxids):
+    """``{taxid: species taxid}`` from the Annotrieve taxonomy, for taxa NCBI's list cannot place.
+
+    The first ancestor ranked species (or "organism", Annotrieve's rank for annotated taxa), else
+    the taxon itself.
+    """
+    taxons = load("taxons", ["taxid", "rank", "parent_id", "scientific_name"]).set_index("taxid")
+    species = {}
+    for taxid in taxids:
+        node = taxons.at[taxid, "parent_id"]
+        species[taxid] = taxid
+        while node in taxons.index and node != taxons.at[node, "parent_id"]:
+            if taxons.at[node, "rank"] in ("species", "organism"):
+                species[taxid] = node
+                break
+            node = taxons.at[node, "parent_id"]
+        name = lambda t: taxons.at[t, "scientific_name"]
+        print(f"  not in NCBI's list: {name(taxid)} [{taxid}] -> {name(species[taxid])} [{species[taxid]}]")
+    return species
+
+
+def species_taxids(annotations):
+    """Species taxid of each annotation, as figure 1 and table 1 count species.
+
+    ``annotations`` needs ``assembly_accession`` and ``taxid``. The species is the one NCBI assigns
+    to the assembly (ncbi_genbank_assemblies.species_taxid, which merges subspecies, strains, breeds
+    and cultivars into their species); assemblies missing from NCBI's current GenBank list take it
+    from the Annotrieve taxonomy (``species_from_taxonomy``). Returns a Series aligned on ``annotations``.
+    """
+    assemblies = accession_key(annotations["assembly_accession"])
+    ncbi = load("ncbi_genbank_assemblies", ["assembly_accession", "species_taxid"])
+    species = assemblies.map(dict(zip(accession_key(ncbi["assembly_accession"]), ncbi["species_taxid"])))
+    missing = species.isna()
+    print(f"{assemblies[missing].nunique()} annotated assemblies not in NCBI's GenBank list:")
+    fallback = species_from_taxonomy(annotations.loc[missing, "taxid"].unique())
+    species[missing] = annotations.loc[missing, "taxid"].map(fallback)
+    return species
+
+
 def year(dates):
     """Year of ISO dates (``2018-10-31`` or ``2018-10-31T00:00:00``) as integers."""
     return dates.str[:4].astype(int)

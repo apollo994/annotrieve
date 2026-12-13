@@ -37,33 +37,10 @@ ROWS = {  # annotations.csv source -> table row, in table order
 ALL = "All sources"
 
 
-def species_from_taxonomy(taxids):
-    """``{taxid: species taxid}`` from the Annotrieve taxonomy, for taxa NCBI's list cannot place."""
-    taxons = utils.load("taxons", ["taxid", "rank", "parent_id", "scientific_name"]).set_index("taxid")
-    species = {}
-    for taxid in taxids:
-        node = taxons.at[taxid, "parent_id"]
-        species[taxid] = taxid
-        while node in taxons.index and node != taxons.at[node, "parent_id"]:
-            if taxons.at[node, "rank"] in ("species", "organism"):
-                species[taxid] = node
-                break
-            node = taxons.at[node, "parent_id"]
-        name = lambda t: taxons.at[t, "scientific_name"]
-        print(f"  not in NCBI's list: {name(taxid)} [{taxid}] -> {name(species[taxid])} [{species[taxid]}]")
-    return species
-
-
 def load():
     annotations = utils.load("annotations", ["annotation_id", "assembly_accession", "taxid", SOURCE])
     annotations["assembly"] = utils.accession_key(annotations["assembly_accession"])
-    ncbi = utils.load("ncbi_genbank_assemblies", ["assembly_accession", "species_taxid"])
-    ncbi_species = dict(zip(utils.accession_key(ncbi["assembly_accession"]), ncbi["species_taxid"]))
-    annotations["species"] = annotations["assembly"].map(ncbi_species)
-    missing = annotations["species"].isna()
-    print(f"{annotations.loc[missing, 'assembly'].nunique()} annotated assemblies not in NCBI's GenBank list:")
-    fallback = species_from_taxonomy(annotations.loc[missing, "taxid"].unique())
-    annotations.loc[missing, "species"] = annotations.loc[missing, "taxid"].map(fallback)
+    annotations["species"] = utils.species_taxids(annotations)
     return annotations
 
 

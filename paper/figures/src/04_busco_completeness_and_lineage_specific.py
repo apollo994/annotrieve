@@ -4,8 +4,9 @@ Data:
 - datafreeze annotations.csv: the eukaryota_odb12 BUSCO that Annotrieve computes for every
   annotation (busco.single_copy / duplicated / fragmented / missing / complete, in %), with the
   organism name, taxid and taxon lineage of each annotation. Annotations without BUSCO are left out.
-  A species is the exact taxid annotated with the organism name (annotations.csv taxid): subspecies,
-  strains and breeds (e.g. Canis lupus familiaris and Canis lupus) count as separate species.
+  Species are counted as in figure 1 and table 1 (utils.species_taxids: NCBI's species_taxid of the
+  assembly, else the Annotrieve taxonomy), so subspecies, strains, breeds and cultivars (e.g. Canis
+  lupus familiaris and Canis lupus) are rolled up into their species.
 - analyses/busco/busco_lineage_specific.tsv: BUSCO of the same annotations with the closest odb12
   lineage (one row per annotation and lineage; written by analyses/busco/combine_results.py). A
   primate was run with primates_odb12 and with mammalia_odb12, so it is in both groups.
@@ -38,7 +39,7 @@ Outputs:
     figures/pdf/04_busco_completeness_and_lineage_specific.pdf, figures/png/...png
     figures/tables/04_busco_completeness_and_lineage_specific_spearman.tsv
     figures/tables/04_busco_completeness_and_lineage_specific_best_annotation.tsv (one row per
-        group and annotation: species taxid, organism, annotations of the species, complete % on
+        group and annotation: species taxid, annotated organism, annotations of the species, complete % on
         each set, whether it is the species' best on each, and the outcome)
 
 Usage:
@@ -72,7 +73,7 @@ GROUPS = {
 }
 SCATTER_WSPACE = 0.25  # space between scatter panels, as a fraction of their width
 POINT_SIZE = 3         # pt^2: grey and black points
-BEST_POINT_SIZE = 7    # pt^2: coloured points (the best annotation of a species)
+BEST_POINT_SIZE = 3    # pt^2: coloured points (the best annotation of a species)
 SINGLE_COLOR = utils.NEUTRAL  # grey: only annotation of its species
 OTHER_COLOR = "black"         # other annotations of a species with several
 SUBTITLE_GAP = 2       # pt between the axes and the lineage under each scatter title
@@ -91,16 +92,19 @@ SMALL_OUTCOMES = ("single", "other")  # drawn small and translucent, below the c
 def load():
     """Freeze annotations with eukaryota BUSCO: id, organism, taxid, lineage taxids, species and BUSCO %."""
     columns = {f"busco.{key}": key for key in (*utils.BUSCO, "complete")}
-    annotations = utils.load("annotations", ["annotation_id", "organism_name",
+    annotations = utils.load("annotations", ["annotation_id", "organism_name", "assembly_accession",
                                              "taxid", "taxon_lineage", "busco.busco_lineage", *columns])
+    species = utils.species_taxids(annotations)
+    print(f"{(species != annotations['taxid']).sum():,} annotations rolled up to their species: "
+          f"{annotations['taxid'].nunique():,} taxids -> {species.nunique():,} species")
+    annotations["species"] = species
     lineages = annotations["busco.busco_lineage"].dropna().unique()
     if set(lineages) != {GENERIC}:
         raise SystemExit(f"expected only {GENERIC} BUSCO in the freeze, found {sorted(lineages)}")
     missing = annotations["busco.complete"].isna()
     print(f"{len(annotations):,} annotations, {missing.sum():,} without BUSCO (left out)")
     annotations = annotations[~missing].rename(columns=columns)
-    return annotations.assign(species=annotations["taxid"],
-                              **{key: annotations[key].astype(float) for key in columns.values()})
+    return annotations.assign(**{key: annotations[key].astype(float) for key in columns.values()})
 
 
 def comparison(annotations):
