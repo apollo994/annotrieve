@@ -68,7 +68,6 @@ from matplotlib import cbook, ticker
 from matplotlib.collections import LineCollection
 from matplotlib.colors import to_rgba
 from matplotlib.patches import Patch
-from matplotlib.transforms import Bbox
 
 import utils
 
@@ -383,27 +382,6 @@ def legend_strip(fig, pad_mm=1.0):
     return LEGEND_ROW_HEIGHT * -(-n // ncol) + 1, ncol
 
 
-def align_grid(axes):
-    """Line up a grid of axes from separate subfigures: shared row tops/bottoms, column lefts/rights.
-
-    ``axes`` is a list of rows. Every axes only shrinks to the common box (the innermost edges),
-    so whatever was fitted inside its subfigure stays inside.
-    """
-    def display(ax):
-        return ax.get_position().transformed(ax.get_figure().transSubfigure)
-
-    extents = [[display(ax) for ax in row] for row in axes]
-    n_cols = max(map(len, extents))
-    tops = [min(b.y1 for b in row) for row in extents]
-    bottoms = [max(b.y0 for b in row) for row in extents]
-    lefts = [max(row[c].x0 for row in extents if c < len(row)) for c in range(n_cols)]
-    rights = [min(row[c].x1 for row in extents if c < len(row)) for c in range(n_cols)]
-    for r, row in enumerate(axes):
-        for c, ax in enumerate(row):
-            box = Bbox.from_extents(lefts[c], bottoms[r], rights[c], tops[r])
-            ax.set_position(box.transformed(ax.get_figure().transSubfigure.inverted()))
-
-
 def main_figure(summaries, width, height):
     """A: values of every metric on a grid; B, C: distances of coding genes and mean exon length."""
     fig = cns.figure(width=width, height=height, unit="mm")
@@ -422,7 +400,7 @@ def main_figure(summaries, width, height):
             grid[-1].append(utils.fit_subfigure(
                 fig, cell, lambda sf: box_panel(sf, metric, summaries[metric], jitter[metric]),
                 left_pad_mm=LETTER_SPACE if c == 0 else None))
-    align_grid(grid)
+    utils.align_grid(grid)
     utils.panel_label(left, "A")
 
     right_height = (height - legend_height - utils.PANEL_GAP * 2) / len(MAIN_METRICS)

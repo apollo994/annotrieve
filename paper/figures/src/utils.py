@@ -14,6 +14,7 @@ matplotlib.use("Agg")  # figure scripts run headless
 import cnsplots as cns  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.transforms import Bbox  # noqa: E402
 
 # --- paths ----------------------------------------------------------------------------------------
 FIGURES_DIR = Path(__file__).resolve().parents[1]   # paper/figures
@@ -224,6 +225,27 @@ def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3, left_pad_mm=None):
         margins["right"] -= (content.x1 - (box.x1 - pad)) / box.width
         margins["bottom"] += (box.y0 + pad - content.y0) / box.height
         margins["top"] -= (content.y1 - (box.y1 - pad)) / box.height
+
+
+def align_grid(axes):
+    """Line up a grid of axes from separate subfigures: shared row tops/bottoms, column lefts/rights.
+
+    ``axes`` is a list of rows. Every axes only shrinks to the common box (the innermost edges),
+    so whatever was fitted inside its subfigure stays inside.
+    """
+    def display(ax):
+        return ax.get_position().transformed(ax.get_figure().transSubfigure)
+
+    extents = [[display(ax) for ax in row] for row in axes]
+    n_cols = max(map(len, extents))
+    tops = [min(b.y1 for b in row) for row in extents]
+    bottoms = [max(b.y0 for b in row) for row in extents]
+    lefts = [max(row[c].x0 for row in extents if c < len(row)) for c in range(n_cols)]
+    rights = [min(row[c].x1 for row in extents if c < len(row)) for c in range(n_cols)]
+    for r, row in enumerate(axes):
+        for c, ax in enumerate(row):
+            box = Bbox.from_extents(lefts[c], bottoms[r], rights[c], tops[r])
+            ax.set_position(box.transformed(ax.get_figure().transSubfigure.inverted()))
 
 
 # --- scripts --------------------------------------------------------------------------------------
