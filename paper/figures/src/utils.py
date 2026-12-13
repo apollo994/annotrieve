@@ -184,29 +184,32 @@ def fit_axes(fig, ax, pad_mm=1.0):
 
 
 def panels(fig, ratios, vertical=False):
-    """Subfigures of ``fig``, one per ``ratios`` entry, ``PANEL_GAP`` mm apart.
+    """Subfigures of ``fig`` (a figure or a subfigure), one per ``ratios`` entry, ``PANEL_GAP`` mm apart.
 
     Side by side (``ratios`` are widths), or stacked top to bottom with ``vertical`` (heights).
     """
     gap = PANEL_GAP / 25.4                                   # inches
     n = len(ratios)
-    size = fig.get_figheight() if vertical else fig.get_figwidth()
+    box = fig.bbox                                           # display pixels, for subfigures too
+    size = (box.height if vertical else box.width) / fig.figure.dpi
     space = gap / ((size - gap * (n - 1)) / n)               # gap as a fraction of the mean panel
     if vertical:
         return fig.subfigures(n, 1, height_ratios=ratios, hspace=space)
     return fig.subfigures(1, n, width_ratios=ratios, wspace=space)
 
 
-def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3):
+def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3, left_pad_mm=None):
     """Draw ``subfig`` with ``draw(subfig)``, with margins that end its artists ``pad_mm`` inside it.
 
     Every side is fitted, so a panel never spills into its neighbours. Margins are measured, not
     set as fractions, so the layout holds at any figure size: text keeps its size in points while
     the axes shrink or grow. Each pass clears the subfigure, draws it with the current margins and
     measures how far its artists overflow; the last pass is kept. Drawing from scratch, rather than
-    moving drawn axes, suits plots that place their own axes (e.g. UpSet plots).
+    moving drawn axes, suits plots that place their own axes (e.g. UpSet plots). ``left_pad_mm``
+    (default ``pad_mm``) keeps a wider strip clear on the left, e.g. for the panel letter.
     """
     pad = pad_mm / 25.4 * fig.dpi  # display pixels, like both boxes below
+    left_pad = (pad_mm if left_pad_mm is None else left_pad_mm) / 25.4 * fig.dpi
     margins = {"left": 0, "right": 1, "bottom": 0, "top": 1}
     for i in range(passes + 1):
         subfig.clear()
@@ -217,7 +220,7 @@ def fit_subfigure(fig, subfig, draw, pad_mm=1.0, passes=3):
         fig.canvas.draw()
         content = subfig.get_tightbbox(fig.canvas.get_renderer())  # pixels (a Figure's would be inches)
         box = subfig.bbox
-        margins["left"] += (box.x0 + pad - content.x0) / box.width
+        margins["left"] += (box.x0 + left_pad - content.x0) / box.width
         margins["right"] -= (content.x1 - (box.x1 - pad)) / box.width
         margins["bottom"] += (box.y0 + pad - content.y0) / box.height
         margins["top"] -= (content.y1 - (box.y1 - pad)) / box.height
