@@ -10,8 +10,9 @@ in which views of the live site illustrate:
                               reference lines
     C. Visualisation          the genome browser on a Passer domesticus region
     D. Taxonomy summary       taxonomy of Aves, radial tree to family, BUSCO
-    E. Download and Upload    the Download Source and Upload custom GFF / JSON buttons, with the
-                              files each one deals with
+    E. Download and Upload    the Download Source button with the files it downloads, the Upload
+                              custom GFF / JSON button (private uploads), and the public registry on
+                              GitHub (GitHub mark, link)
 
 Same three stages as 03_web_interface.py, whose views (and their state: favourites, filter set,
 genome browser window) this script reuses:
@@ -54,9 +55,18 @@ GUI_URL = "genome.crg.es/annotrieve"
 CLI_URL = "https://github.com/guigolab/annocli"
 CLI_COMMANDS = ["annocli download", "annocli summary", "annocli stats", "annocli alias"]
 TITLES = {"A": "Search and filtering", "B": "Comparison", "C": "Visualisation",
-          "D": "Taxonomy summary", "E": "Download and Upload"}
+          "D": "Taxonomy summary", "E": "Download\nand Upload"}   # \n: a second line
 DOWNLOADS = [("Annotations", "(.gff)"), ("Assemblies", "(.fa)"), ("Genes (bulk)", "(.fa)")]
-UPLOADS = [("Private", "(.gff)"), ("Public", "(.gff)")]
+UPLOADS = ["Private", "(.gff and .json)"]                     # lines beside the Upload button
+REGISTRY = ("Public (.gff)", "https://github.com/guigolab/annotrieve-registry")   # after the GitHub mark
+# GitHub's mark (Octicons mark-github), in a 16 x 16 box
+GITHUB_MARK = ("M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49"
+               "-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 "
+               "1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59"
+               ".82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 "
+               "1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 "
+               "3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42"
+               "-3.58-8-8-8z")
 
 # --- style --------------------------------------------------------------------------------------
 SANS, MONO = "'Helvetica Neue'", "Menlo"
@@ -209,7 +219,9 @@ A_WIDTH = 42
 COLUMN_GAP = 4.0
 TITLE_BASELINE = 21.6                   # of "GUI" and of the titles of B and D
 E_ROW = (76.5, 87.2)                    # y range of the E row (its top is a divider)
-BUTTON_HEIGHT = 5.5                     # captured buttons in E
+BUTTON_HEIGHT = 5.0                     # captured buttons in E
+E_X = {"download": 25.0, "upload": 74.5, "registry": 124.5}   # left edge of each part of E
+GITHUB_SIZE = 2.4                       # mm: the GitHub mark, inline with "Public (.gff)"
 
 
 def fit(size, slot, mode="contain", align=(0.5, 0.5)):
@@ -272,8 +284,10 @@ def layout(sizes):
 
     # E: title, Download Source, what it downloads, Upload, what it uploads
     mid = (E_ROW[0] + E_ROW[1]) / 2
-    titles["E"] = (a0, mid + title * 0.36)
-    for name, x in (("download", 40.0), ("upload", 100.0)):
+    lines = TITLES["E"].count("\n") + 1
+    titles["E"] = (a0, mid - (lines - 1) * title * 1.2 / 2 + title * 0.36)
+    for name in ("download", "upload"):
+        x = E_X[name]
         if name in sizes:
             places[name] = fit(sizes[name], (x, mid - BUTTON_HEIGHT / 2, 60, BUTTON_HEIGHT), align=(0, 0.5))
     return places, titles
@@ -345,22 +359,53 @@ def gui_frame(sizes):
     return layer("GUI", "\n".join(lines))
 
 
+def title_text(x, y, s):
+    """A panel title; each \n in ``s`` starts a new line."""
+    lines = s.split("\n")
+    if len(lines) == 1:
+        return text(x, y, s, TITLE_SIZE)
+    spans = "".join(f'<tspan x="{x:.2f}" dy="{0 if i == 0 else TITLE_SIZE * PT * 1.2:.3f}">{escape(line)}</tspan>'
+                    for i, line in enumerate(lines))
+    return (f'<text x="{x:.2f}" y="{y:.2f}" style="font-family:{SANS};font-weight:400;'
+            f'font-size:{TITLE_SIZE * PT:.4f}px;fill:{INK}">{spans}</text>')
+
+
+E_STEP = 2.6   # mm between the lines of the texts in E
+
+
+def e_baseline(n):
+    """Baseline of the first of ``n`` lines centred in the E row."""
+    return (E_ROW[0] + E_ROW[1]) / 2 - E_STEP * (n - 1) / 2 + TEXT_SIZE * PT * 0.36
+
+
 def e_texts(places, sizes):
-    """The files listed after each button in E: name, then extension in a second column."""
-    def listing(x, rows, ext_dx):
-        mid = (E_ROW[0] + E_ROW[1]) / 2
-        step = 2.6
-        y0 = mid - step * (len(rows) - 1) / 2 + TEXT_SIZE * PT * 0.36
-        return "".join(text(x, y0 + step * i, name, TEXT_SIZE + 0.5) + text(x + ext_dx, y0 + step * i, ext, TEXT_SIZE + 0.5)
-                       for i, (name, ext) in enumerate(rows))
+    """The texts after each button in E: downloads as name and extension columns, uploads as lines."""
+    size = TEXT_SIZE + 0.5
 
     def right_of(name, default):
         if name not in places:
             return default
         x, _, s, _ = places[name]
-        return x + sizes[name][0] * s + 3.0
-    return (listing(right_of("download", 70), DOWNLOADS, 14.0)
-            + listing(right_of("upload", 131), UPLOADS, 8.5))
+        return x + sizes[name][0] * s + 2.5
+
+    x, y0 = right_of("download", 52), e_baseline(len(DOWNLOADS))
+    downloads = "".join(text(x, y0 + E_STEP * i, name, size) + text(x + 14.0, y0 + E_STEP * i, ext, size)
+                        for i, (name, ext) in enumerate(DOWNLOADS))
+    x, y0 = right_of("upload", 103), e_baseline(len(UPLOADS))
+    uploads = "".join(text(x, y0 + E_STEP * i, line, size) for i, line in enumerate(UPLOADS))
+    return downloads + uploads
+
+
+def registry():
+    """E, last part: the GitHub mark and "Public (.gff)", the registry's URL below."""
+    x, y0 = E_X["registry"], e_baseline(2)
+    cap = 0.72 * (TEXT_SIZE + 0.5) * PT                # cap height of the first line
+    top = y0 - cap / 2 - GITHUB_SIZE / 2               # the mark centred on the capitals
+    mark = (f'<path d="{GITHUB_MARK}" transform="matrix({GITHUB_SIZE / 16:.5f} 0 0 {GITHUB_SIZE / 16:.5f} '
+            f'{x:.3f} {top:.3f})" style="fill:{INK};fill-rule:evenodd"/>')
+    label, url = REGISTRY
+    return layer("registry", mark + text(x + GITHUB_SIZE + 0.9, y0, label, TEXT_SIZE + 0.5)
+                 + link(x, y0 + E_STEP, url))
 
 
 def compose(panel_dir, out_svg):
@@ -387,8 +432,9 @@ def compose(panel_dir, out_svg):
             f'clip-path="url(#{name}-crop)">\n{body}\n</g>{frame}'))
         print(f"placed {name:<16} x={x:6.1f} y={y:6.1f} w={cw * s:5.1f} h={shown * s:5.1f} mm")
 
-    layers.append(layer("Titles", "\n".join(text(x, y, f"{letter}. {TITLES[letter]}", TITLE_SIZE)
+    layers.append(layer("Titles", "\n".join(title_text(x, y, f"{letter}. {TITLES[letter]}")
                                             for letter, (x, y) in titles.items()) + e_texts(places, sizes)))
+    layers.append(registry())
 
     width, height = PAGE
     svg = (
