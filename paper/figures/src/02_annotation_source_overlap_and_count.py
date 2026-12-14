@@ -3,18 +3,17 @@
 Data (datafreeze): annotations.csv, with the source database, release date and assembly accession
 of every annotation. One colour per source in both panels.
 
-A: UpSet plot of the assemblies annotated by each source. An assembly is assigned to the sources
+A: cumulative number of annotations per source, by release year of their source file, with a
+   dashed total line. Years before 2010 form the starting baseline. The legend gives each
+   source's total annotations.
+B: UpSet plot of the assemblies annotated by each source. An assembly is assigned to the sources
    that provide at least one annotation for it, and identified by its accession without the
    GCA_/GCF_ prefix or the version (utils.accession_key, as in figure 1 and table 1): the
    GenBank (GCA_) and RefSeq (GCF_) copies of an assembly, and its versions, count once. Bars show how many
    assemblies are annotated by exactly each combination of sources. The totals x label starts at
    the end of the longest totals bar and runs under the source labels.
-B: cumulative number of annotations per source, by release year of their source file, with a
-   dashed total line. Years before 2010 form the starting baseline. The legend gives each
-   source's total annotations.
 
-Same content as 02_annotation_source_count_and_overlap.py with the panels swapped, each taking half
-of the width, and a default height 30% lower than half the width. Both panels are fitted to
+Each panel takes half of the width, with a default height 30% lower than half the width. Both panels are fitted to
 their half of the figure (margins measured from the labels), so any --width/--height keeps every
 label inside; very small sizes crowd the UpSet bars and counts.
 
@@ -34,7 +33,7 @@ NAME = "02_annotation_source_overlap_and_count"
 WIDTH = utils.FULL_WIDTH  # mm
 HEIGHT = WIDTH / 2 * 0.7   # mm: 30% lower than 2:1 (~61 mm at two-column width)
 TOTAL = "Total"
-WIDTH_RATIOS = (0.5, 0.5)  # panel A (overlap), panel B (growth)
+WIDTH_RATIOS = (0.5, 0.5)  # panel A (growth), panel B (overlap)
 LABEL_GAP = 1  # mm between the totals bars and the source labels
 COLORS = {label: color for label, color in utils.SOURCES.values()} | {TOTAL: utils.INK}
 
@@ -49,7 +48,7 @@ def load():
         assembly=utils.accession_key(annotations["assembly_accession"]))
 
 
-# --- panel B: annotations per source over time ----------------------------------------------------
+# --- panel A: annotations per source over time ----------------------------------------------------
 
 def growth_series(annotations):
     """``{source label or TOTAL: cumulative annotations at each of utils.YEARS}``."""
@@ -77,7 +76,7 @@ def growth_panel(subfig, series):
     ax.legend(frameon=False, loc="upper left")
 
 
-# --- panel A: assemblies shared between sources ---------------------------------------------------
+# --- panel B: assemblies shared between sources ---------------------------------------------------
 
 def source_sets(annotations):
     """``{source label: set of assembly keys it annotates}``."""
@@ -143,12 +142,12 @@ def main():
     fig = cns.figure(width=args.width, height=args.height, unit="mm")
     # subfigures, not cns.multipanel panels: upsetplot sizes its label column against the width of
     # the figure it draws in, so it needs a (sub)figure of its own
-    overlap, growth = utils.panels(fig, WIDTH_RATIOS)
+    growth, overlap = utils.panels(fig, WIDTH_RATIOS)
     # both panels end 1 mm above the bottom edge, which also lines up their x labels
-    utils.fit_subfigure(fig, overlap, lambda sf: overlap_panel(sf, sets))
     utils.fit_subfigure(fig, growth, lambda sf: growth_panel(sf, series))
-    utils.panel_label(overlap, "A")
-    utils.panel_label(growth, "B")
+    utils.fit_subfigure(fig, overlap, lambda sf: overlap_panel(sf, sets))
+    utils.panel_label(growth, "A")
+    utils.panel_label(overlap, "B")
     utils.save(fig, NAME, args.outdir, dpi=args.dpi)
 
 
