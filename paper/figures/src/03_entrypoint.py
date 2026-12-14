@@ -335,7 +335,8 @@ def gui_frame(sizes):
     x, y, w, h = GUI
     ((a0, a1), (b0, b1), (d0, d1)), _, bottom = columns(sizes)
     rule = f'style="fill:none;stroke:{RULE};stroke-width:0.25"'
-    gui = text(a0, TITLE_BASELINE + 0.4, "GUI", HEADING_SIZE, 700)
+    # gui = text(a0, TITLE_BASELINE + 0.4, "GUI", HEADING_SIZE, 700)
+    gui = text(a0, TITLE_BASELINE + 0.4, "SPA", HEADING_SIZE, 700)
     lines = [box(x, y, w, h, r=1.8),
              f'<path d="M{(a1 + b0) / 2:.2f},{y + 2.5} V{bottom}" {rule}/>',
              f'<path d="M{(b1 + d0) / 2:.2f},{y + 2.5} V{bottom}" {rule}/>',
