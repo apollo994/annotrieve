@@ -42,7 +42,7 @@ CHOICES = {  # --series -> (series plotted, figure title)
 }
 PERCENT_PAD = 3  # percentage points below the lowest and above the highest percentage
 LABELS = {  # series -> (cumulative, annotated, annotated percentage) legend labels
-    "species": ("Species (NCBI)", "Annotated species", "Annotated species (%)"),
+    "species": ("Species", "Annotated species", "Annotated species (%)"),
     "assemblies": ("Assemblies (NCBI)", "Annotated assemblies", "Annotated assemblies (%)"),
 }
 LINESTYLES = {"species": "-", "assemblies": "--"}  # used when both are plotted; a single series is solid

@@ -1,6 +1,6 @@
-group	lineage	n	spearman_rho	p
-Mammalia	mammalia_odb12	1988	0.8785	0
-Primates	primates_odb12	510	0.7822	1.899e-106
-Papilionoidea	papilionoidea_odb12	315	0.6912	4.519e-46
-Solanaceae	solanales_odb12	46	0.77	3.982e-10
-Saccharomyces	saccharomycetes_odb12	532	0.7762	2.874e-108
+group	lineage	n	species	spearman_rho	p
+Mammalia	mammalia_odb12	1988	716	0.8785	0
+Primates	primates_odb12	510	125	0.7822	1.899e-106
+Papilionoidea	papilionoidea_odb12	315	207	0.6912	4.519e-46
+Solanaceae	solanales_odb12	46	31	0.77	3.982e-10
+Saccharomyces	saccharomycetes_odb12	532	9	0.7762	2.874e-108

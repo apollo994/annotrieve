@@ -15,9 +15,9 @@ A: stacked single-copy / duplicated / fragmented / missing percentages, one colu
    ordered by decreasing complete %, ties broken on single-copy. The legend lies above the axes.
 B: one scatter per taxonomic group: BUSCO complete with eukaryota_odb12 (x) against BUSCO complete
    with the group's lineage-specific set (y), one point per annotation (every annotation of the
-   group, not one per species), with the y = x line, the number of annotations and the Spearman
-   rho. Each title names the group, with its lineage below; the legend lies in one row above the
-   titles. A species is its exact annotated taxid in the group:
+   group, not one per species), with the y = x line, the number of annotations (and of
+   species), the Spearman rho. Each title names the group, with its lineage below; the legend lies
+   in one row above the titles. Species are counted as in panel A (utils.species_taxids):
      grey        the only annotation of its species (nothing to compare);
    and, for a species with several annotations,
      blue        its one best annotation by eukaryota_odb12 complete %, when it is also the best
@@ -37,7 +37,8 @@ keeps every label inside.
 
 Outputs:
     figures/pdf/04_busco_completeness_and_lineage_specific.pdf, figures/png/...png
-    figures/tables/04_busco_completeness_and_lineage_specific_spearman.tsv
+    figures/tables/04_busco_completeness_and_lineage_specific_spearman.tsv (one row per group:
+        lineage, annotations, species, Spearman rho and p)
     figures/tables/04_busco_completeness_and_lineage_specific_best_annotation.tsv (one row per
         group and annotation: species taxid, annotated organism, annotations of the species, complete % on
         each set, whether it is the species' best on each, and the outcome)
@@ -200,13 +201,16 @@ def scatter_panel(subfig, df, species):
                 ha="center", va="bottom", fontsize=utils.SMALL_FONT_SIZE, color="#333333")
         ax.set_title(group, pad=title_pad)
         rho, p = spearmanr(points["eukaryota"], points["specific"])
-        ax.text(0.04, 0.97, f"n = {len(points):,}\nρ = {rho:.2f}", transform=ax.transAxes,
+        n_species = points["species"].nunique()
+        ax.text(0.04, 0.97, f"n = {len(points):,} ({n_species:,} species)\nρ = {rho:.2f}",
+                transform=ax.transAxes,
                 ha="left", va="top", fontsize=utils.SMALL_FONT_SIZE, color="#333333")
         # below the y = x line, where no point lies: species whose best annotation stays the best
         kept, tested = species.loc[group, "kept"], species.loc[group, "tested"]
         ax.text(0.97, 0.03, f"same best\n{kept:,}/{tested:,} species", transform=ax.transAxes,
                 ha="right", va="bottom", fontsize=utils.SMALL_FONT_SIZE, color=OUTCOMES["same"][1])
-        corr.append({"group": group, "lineage": lineage, "n": len(points), "spearman_rho": rho, "p": p})
+        corr.append({"group": group, "lineage": lineage, "n": len(points), "species": n_species,
+                     "spearman_rho": rho, "p": p})
         if i:  # shared y axis: tick labels on the first panel only
             ax.tick_params(axis="y", labelleft=False)
     axes[0].set_ylabel("BUSCO complete,\nlineage specific (%)")
