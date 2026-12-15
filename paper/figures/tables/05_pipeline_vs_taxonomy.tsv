@@ -56,82 +56,6 @@ mrna_count	between species, Same pipeline: Ensembl Genebuild	order	1420	0.1089	0
 mrna_count	between species, Same pipeline: Ensembl Genebuild	class	14478	0.1301	0.2906	0.5847		
 mrna_count	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.4354	0.8147	1.195		
 mrna_count	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.2874	0.6427	1.101		
-mrna_per_gene	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.1687	0.3705	0.5811	0.4466	0.937
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.1578	0.3268	0.5598		
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.212	0.4203	0.6915		
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.2035	0.404	0.6311		
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.2628	0.4842	0.689		
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.1433	0.3005	0.5327		
-mrna_per_gene	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.1572	0.3437	0.6193		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	genus	79	0.05544	0.1638	0.3408		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	family	265	0.1024	0.2262	0.4071		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	order	1420	0.101	0.2292	0.3893		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	class	14478	0.1099	0.2387	0.4264		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	phylum	30852	0.1653	0.3535	0.5683		
-mrna_per_gene	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.1913	0.3999	0.6671		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	genus	79	0.03347	0.1155	0.2164		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	family	265	0.06548	0.1645	0.291		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	order	1420	0.07919	0.1784	0.3268		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	class	14478	0.09538	0.2097	0.3901		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.238	0.5073	0.7635		
-mrna_per_gene	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.1572	0.3332	0.5842		
-mrna_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.1707	0.3148	0.5384	0.9612	1.243
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.1293	0.3864	0.9921		
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.2046	0.3858	0.6222		
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.1883	0.4187	0.7125		
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.1987	0.4117	0.6844		
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.5505	1.002	1.456		
-mrna_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.6534	1.362	2.265		
-mrna_length	between species, Same pipeline: NCBI EGAP	genus	79	0.05943	0.146	0.3554		
-mrna_length	between species, Same pipeline: NCBI EGAP	family	265	0.1001	0.2438	0.4968		
-mrna_length	between species, Same pipeline: NCBI EGAP	order	1420	0.1308	0.3079	0.5442		
-mrna_length	between species, Same pipeline: NCBI EGAP	class	14478	0.152	0.3323	0.5906		
-mrna_length	between species, Same pipeline: NCBI EGAP	phylum	30852	0.5613	1.019	1.458		
-mrna_length	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.5384	1.161	1.99		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	genus	79	0.03835	0.11	0.2172		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.08088	0.1672	0.326		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	order	1420	0.1023	0.2202	0.4085		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.1334	0.3033	0.5727		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.5668	0.9354	1.376		
-mrna_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.7822	1.529	2.298		
-exons_per_mrna	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.09209	0.1817	0.2709	0.7476	1.117
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.08828	0.1954	0.3951		
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.1065	0.1974	0.2952		
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.09352	0.1819	0.2849		
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.07064	0.146	0.2476		
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.07598	0.1644	0.2781		
-exons_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.3972	0.6731	0.9617		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	genus	79	0.02625	0.06979	0.1871		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	family	265	0.04531	0.09379	0.2012		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	order	1420	0.04836	0.1059	0.181		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	class	14478	0.04705	0.1007	0.182		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	phylum	30852	0.0501	0.1054	0.1794		
-exons_per_mrna	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.3257	0.519	0.8236		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	genus	79	0.0257	0.06443	0.1061		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	family	265	0.03641	0.07214	0.1441		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	order	1420	0.03471	0.07936	0.1517		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	class	14478	0.04703	0.1053	0.2061		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.1191	0.2193	0.3298		
-exons_per_mrna	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.5145	0.7549	1.023		
-mrna_exon_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.2364	0.3641	0.4725	0.9393	1.287
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.1932	0.3475	0.4716		
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.185	0.3219	0.4823		
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.1829	0.327	0.4518		
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.2447	0.3803	0.5053		
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.2289	0.3803	0.5232		
-mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.1914	0.4068	0.6829		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	genus	79	0.041	0.1142	0.2381		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	family	265	0.05537	0.1172	0.197		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	order	1420	0.05495	0.1209	0.2155		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	class	14478	0.05576	0.1217	0.2209		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	phylum	30852	0.06167	0.1319	0.2295		
-mrna_exon_length	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.1431	0.3025	0.5218		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	genus	79	0.0384	0.1218	0.2089		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.05203	0.1101	0.2312		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	order	1420	0.05347	0.1308	0.2637		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.06063	0.1358	0.2571		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.08243	0.1744	0.2923		
-mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.2031	0.3906	0.6471		
 mrna_spliced_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.3366	0.4701	0.6103	0.9612	1.383
 mrna_spliced_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.2932	0.4889	0.7064		
 mrna_spliced_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.262	0.444	0.6359		
@@ -151,79 +75,41 @@ mrna_spliced_length	between species, Same pipeline: Ensembl Genebuild	order	1420
 mrna_spliced_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.06571	0.1461	0.2761		
 mrna_spliced_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.09191	0.1953	0.3405		
 mrna_spliced_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.2348	0.4102	0.6016		
-cds_per_mrna	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.08169	0.1591	0.2401	0.6772	1.086
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.1091	0.1753	0.3177		
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.09008	0.177	0.2765		
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.0857	0.1619	0.2551		
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.07106	0.1424	0.2347		
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.08424	0.1721	0.2707		
-cds_per_mrna	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.4271	0.6826	0.9754		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	genus	79	0.02855	0.06559	0.1676		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	family	265	0.0426	0.09582	0.1898		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	order	1420	0.04614	0.09997	0.1708		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	class	14478	0.04502	0.09894	0.1764		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	phylum	30852	0.0502	0.1064	0.1805		
-cds_per_mrna	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.3296	0.5272	0.8532		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	genus	79	0.02183	0.06234	0.1147		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	family	265	0.03338	0.07191	0.1487		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	order	1420	0.03267	0.07336	0.1372		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	class	14478	0.0469	0.102	0.2011		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.1257	0.231	0.3432		
-cds_per_mrna	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.5342	0.7783	1.037		
-cds_segment_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.05108	0.1093	0.1647	0.9612	1.079
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.08038	0.1259	0.1749		
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.04325	0.08455	0.1559		
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.03924	0.07874	0.1315		
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.06575	0.1241	0.1753		
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.04322	0.08337	0.1327		
-cds_segment_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.2215	0.3563	0.6001		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	genus	79	0.009595	0.02236	0.04664		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	family	265	0.01114	0.0245	0.04757		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	order	1420	0.01299	0.02866	0.05087		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	class	14478	0.01275	0.02783	0.05204		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	phylum	30852	0.01429	0.03064	0.05368		
-cds_segment_length	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.2315	0.37	0.6119		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	genus	79	0.008964	0.01832	0.04413		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.009627	0.02677	0.04668		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	order	1420	0.0143	0.03188	0.05469		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.01894	0.04217	0.07828		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.03508	0.07105	0.1106		
-cds_segment_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.1813	0.3432	0.5508		
-cds_concat_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.09938	0.1901	0.3161	0.8859	1.14
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.0781	0.2284	0.4712		
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.1073	0.2183	0.3278		
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.1139	0.2066	0.3258		
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.07368	0.1573	0.2681		
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.06934	0.1555	0.288		
-cds_concat_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.1626	0.3526	0.5575		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	genus	79	0.03442	0.07633	0.1467		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	family	265	0.0435	0.08984	0.1985		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	order	1420	0.0472	0.1003	0.1702		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	class	14478	0.04528	0.09831	0.1709		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	phylum	30852	0.05078	0.1078	0.1825		
-cds_concat_length	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.07537	0.1635	0.3064		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	genus	79	0.02223	0.05174	0.1424		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.03396	0.06913	0.1267		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	order	1420	0.03516	0.07682	0.1414		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.03883	0.08708	0.1646		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.085	0.1758	0.2709		
-cds_concat_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.2307	0.3926	0.5582		
-utr_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	409	0.7593	1.067	1.342	0.9389	2.086
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	genus	78	0.704	1.198	1.57		
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.6047	0.9467	1.406		
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	order	1403	0.6394	1.007	1.42		
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	class	14355	0.6783	1.037	1.43		
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30102	0.6911	1.105	1.544		
-utr_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37233	0.6237	1.17	1.658		
-utr_length	between species, Same pipeline: NCBI EGAP	genus	78	0.1344	0.3171	0.6896		
-utr_length	between species, Same pipeline: NCBI EGAP	family	265	0.1898	0.3712	0.7082		
-utr_length	between species, Same pipeline: NCBI EGAP	order	1403	0.1585	0.3454	0.6355		
-utr_length	between species, Same pipeline: NCBI EGAP	class	14355	0.1528	0.3432	0.6125		
-utr_length	between species, Same pipeline: NCBI EGAP	phylum	30102	0.179	0.38	0.6633		
-utr_length	between species, Same pipeline: NCBI EGAP	> phylum	37233	0.3015	0.6554	1.244		
-utr_length	between species, Same pipeline: Ensembl Genebuild	genus	78	0.1613	0.3957	0.9703		
-utr_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.1821	0.3884	0.7672		
-utr_length	between species, Same pipeline: Ensembl Genebuild	order	1403	0.2001	0.478	0.9478		
-utr_length	between species, Same pipeline: Ensembl Genebuild	class	14355	0.1891	0.4183	0.7874		
-utr_length	between species, Same pipeline: Ensembl Genebuild	phylum	30102	0.2357	0.5126	0.9274		
-utr_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37233	0.2798	0.5785	1.012		
+exon_count	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.1862	0.465	0.7792	0.5607	1.054
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.183	0.4737	0.7757		
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.228	0.5289	0.9572		
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.2423	0.5434	0.912		
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.3171	0.6181	0.9571		
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.3785	0.6967	1.041		
+exon_count	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.6211	1.184	1.798		
+exon_count	between species, Same pipeline: NCBI EGAP	genus	79	0.07516	0.2411	0.5696		
+exon_count	between species, Same pipeline: NCBI EGAP	family	265	0.1788	0.335	0.658		
+exon_count	between species, Same pipeline: NCBI EGAP	order	1420	0.1433	0.3279	0.5744		
+exon_count	between species, Same pipeline: NCBI EGAP	class	14478	0.1759	0.3782	0.6711		
+exon_count	between species, Same pipeline: NCBI EGAP	phylum	30852	0.1855	0.3978	0.6951		
+exon_count	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.737	1.274	1.755		
+exon_count	between species, Same pipeline: Ensembl Genebuild	genus	79	0.07214	0.1838	0.4765		
+exon_count	between species, Same pipeline: Ensembl Genebuild	family	265	0.08465	0.2246	0.4743		
+exon_count	between species, Same pipeline: Ensembl Genebuild	order	1420	0.136	0.2817	0.5154		
+exon_count	between species, Same pipeline: Ensembl Genebuild	class	14478	0.1567	0.3509	0.6908		
+exon_count	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.4353	1.029	1.448		
+exon_count	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.5437	1.071	1.84		
+mrna_exon_length	same assembly, Different pipelines (EGAP vs Genebuild)	species	412	0.2364	0.3641	0.4725	0.9393	1.287
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	genus	79	0.1932	0.3475	0.4716		
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	family	265	0.185	0.3219	0.4823		
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	order	1420	0.1829	0.327	0.4518		
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	class	14478	0.2447	0.3803	0.5053		
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	phylum	30852	0.2289	0.3803	0.5232		
+mrna_exon_length	between species, Different pipelines (EGAP vs Genebuild)	> phylum	37572	0.1914	0.4068	0.6829		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	genus	79	0.041	0.1142	0.2381		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	family	265	0.05537	0.1172	0.197		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	order	1420	0.05495	0.1209	0.2155		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	class	14478	0.05576	0.1217	0.2209		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	phylum	30852	0.06167	0.1319	0.2295		
+mrna_exon_length	between species, Same pipeline: NCBI EGAP	> phylum	37572	0.1431	0.3025	0.5218		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	genus	79	0.0384	0.1218	0.2089		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	family	265	0.05203	0.1101	0.2312		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	order	1420	0.05347	0.1308	0.2637		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	class	14478	0.06063	0.1358	0.2571		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	phylum	30852	0.08243	0.1744	0.2923		
+mrna_exon_length	between species, Same pipeline: Ensembl Genebuild	> phylum	37572	0.2031	0.3906	0.6471		

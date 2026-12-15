@@ -13,8 +13,9 @@ Data (datafreeze only):
   An assembly is kept when both pipelines annotated exactly the same assembly version (GCF_X.v and
   GCA_X.v); the latest release of each pipeline is used.
 - annotation_features_statistics.csv: summaries of protein-coding genes (level gene_category, name
-  coding) and mRNAs (level transcript_type, name mRNA) of those annotations: 12 metrics (METRICS).
-  Values that are missing or not positive are left out (log2 is undefined), per metric.
+  coding) and mRNAs (level transcript_type, name mRNA) of those annotations: 6 metrics (METRICS), each
+  one field exposed by Annotrieve, nothing derived here (see metrics()). Values that are missing or
+  not positive are left out (log2 is undefined), per metric.
 - Species are counted as in figures 1 and 4 (utils.species_taxids). A species with several assemblies
   (Canis lupus: dog and Mexican wolf) gets the mean log2 value of its assemblies, per pipeline.
 - taxons.csv: rank of each lineage taxon, giving each species its genus, family, order, class and phylum.
@@ -31,13 +32,16 @@ Statistics, per metric, on log2 values:
 Two kinds of panel:
   values     one metric, titled with its name: EGAP and Genebuild values, one point per species with
              a faint line joining the two pipelines, boxplot on top (log scale);
-  distances  boxplots of |log2 fold change| (whiskers to 1.5 IQR, outliers not drawn): first the
-             same species (the pipeline effect, one grey box), then at each closest shared rank the
-             species pairs compared across pipelines (grey), within NCBI EGAP (green) and within
-             Ensembl Genebuild (blue); the number of species, or species pairs, is in the tick labels.
-Main figure: A, the values of all 12 metrics (4 rows x 3); B and C, the distances of coding genes and
-mean exon length. The panels of A are aligned on a grid. All-metrics figure: values and distances of
-each metric side by side, two metrics per row.
+  distances  boxplots of |log2 fold change| (whiskers to 1.5 IQR, outliers drawn) in two zones: the
+             same species under two pipelines (the pipeline effect, one grey box, shaded zone), then
+             different species under one pipeline, NCBI EGAP (green) and Ensembl Genebuild (blue), at
+             each closest shared rank. A dashed line carries the same-species median across the
+             ranks; the number of species, or species pairs, is in the tick labels. The distances
+             between species across pipelines are in the table only.
+Main figure: A, the values of all 6 metrics (3 rows x 2: coding genes, mRNAs, exons; count on the
+left, mean length on the right); B and C, the distances of coding genes and mean exon length. The
+panels of A are aligned on a grid whose bottom x axis is level with that of C. All-metrics figure:
+values and distances of each metric side by side, two metrics per row.
 Every panel is fitted to its own part of the figure (utils.fit_subfigure), at any --width/--height,
 with a strip on its left kept clear for its letter. How often EGAP gives the larger value and the
 median paired EGAP / Genebuild ratio are in the table, not on the figure.
@@ -45,15 +49,15 @@ median paired EGAP / Genebuild ratio are in the table, not on the figure.
 Outputs:
     figures/{pdf,png}/05_pipeline_vs_taxonomy.*      values of all metrics; distances of coding genes
                                                      and mean exon length
-    figures/{pdf,png}/05_pipeline_vs_taxonomy_ALL.*  values and distances of all 12 metrics
-    figures/tables/05_pipeline_vs_taxonomy.tsv       the numbers drawn: one row per metric, comparison
+    figures/{pdf,png}/05_pipeline_vs_taxonomy_ALL.*  values and distances of all 6 metrics
+    figures/tables/05_pipeline_vs_taxonomy.tsv       the numbers behind it: one row per metric, comparison
         and rank (rank "species": the pipeline effect, n = species; other ranks: n = species pairs;
         median, q25, q75 of |log2FC|), with, for the pipeline effect, the fraction of species where
         EGAP is larger and the median paired ratio.
 
 Usage:
     python 05_pipeline_vs_taxonomy.py
-    python 05_pipeline_vs_taxonomy.py --width 174 --height 130 --all-width 174 --all-height 240 --outdir /tmp/test
+    python 05_pipeline_vs_taxonomy.py --width 174 --height 130 --all-width 174 --all-height 130 --outdir /tmp/test
 
 --width/--height size the main figure, --all-width/--all-height the all-metrics one (meant for a full
 page: below about 170 mm wide its four panels per row no longer fit).
@@ -75,11 +79,11 @@ NAME = "05_pipeline_vs_taxonomy"
 WIDTH = utils.FULL_WIDTH   # mm
 HEIGHT = 130               # mm: main figure
 ALL_WIDTH = utils.FULL_WIDTH  # mm: all metrics (four panels per row need about 170 mm)
-ALL_HEIGHT = 240           # mm: all metrics
+ALL_HEIGHT = 130           # mm: all metrics
 MAIN_METRICS = ("coding_gene_count", "mrna_exon_length")
 METRICS_PER_ROW = 2        # in the _ALL figure
-MAIN_WIDTH_RATIOS = (1.4, 1)  # main figure: values of all metrics, distances
-VALUES_GRID = (4, 3)          # main figure: rows, columns of the values panels
+MAIN_WIDTH_RATIOS = (1.05, 1)  # main figure: values of all metrics, distances
+VALUES_GRID = (3, 2)          # main figure: rows, columns of the values panels
 ALL_WIDTH_RATIOS = (1.3, 1.5)  # all-metrics figure: values, distances of one metric
 TITLE_WRAP = 20               # characters per line of a values panel title
 LEGEND_ROW_HEIGHT = 4      # mm per legend row, in the strip at the top (+1 mm)
@@ -88,32 +92,31 @@ PIPELINES = {  # key -> label, colour (the database colours of figures 1-2)
     "RefSeq": ("NCBI EGAP", utils.SOURCES["RefSeq"][1]),
     "Ensembl": ("Ensembl Genebuild", utils.SOURCES["Ensembl"][1]),
 }
-# distance series -> label, colour; in drawing order within each rank
+# distance series -> label, colour (the table has them all; "different" is drawn for the same species only)
 SERIES = {"different": ("Different pipelines (EGAP vs Genebuild)", utils.NEUTRAL), **PIPELINES}
 # legend: one entry per colour, for the points (values) and the boxes (distances) alike
-LEGEND = (*PIPELINES, "different")
+LEGEND = {**PIPELINES, "different": ("EGAP vs Genebuild (same species)", utils.NEUTRAL)}
 BOX_FILL_ALPHA = 0.35
 RANKS = ["genus", "family", "order", "class", "phylum"]
 RELATIONSHIPS = RANKS + ["> phylum"]  # closest shared rank, finest first
-# metric -> label; every protein-coding gene / mRNA summary (min/max left out: single extreme features)
+# metric -> label, in panel order (row-major on VALUES_GRID: one row per feature, count then mean
+# length); each one field exposed by Annotrieve (see metrics())
 METRICS = {
     "coding_gene_count": "Coding genes",
     "coding_gene_length": "Mean coding gene length (bp)",
     "mrna_count": "mRNAs",
-    "mrna_per_gene": "mRNAs per coding gene",
-    "mrna_length": "Mean mRNA genomic span (bp)",
-    "exons_per_mrna": "Exons per mRNA",
+    "mrna_spliced_length": "Mean mRNA length, spliced (bp)",
+    "exon_count": "Exons",
     "mrna_exon_length": "Mean exon length (bp)",
-    "mrna_spliced_length": "Mean spliced mRNA length (bp)",
-    "cds_per_mrna": "CDS segments per mRNA",
-    "cds_segment_length": "Mean CDS segment length (bp)",
-    "cds_concat_length": "Mean CDS length per mRNA (bp)",
-    "utr_length": "Mean UTR length per mRNA (bp)",
 }
 POINT_SIZE = 2      # pt^2
 JITTER = 0.08       # x jitter of the points (boxes are 0.5 wide)
-OFFSET = 0.27       # x offset between the three distance boxes of a rank
-BOX_WIDTH = 0.22    # width of a distance box (ranks are 1 apart)
+OFFSET = 0.19       # x offset of the two distance boxes of a rank from its centre (ranks are 1 apart)
+BOX_WIDTH = 0.3     # width of a distance box
+FLIER_SIZE = 1.2    # pt: marker diameter of a distance outlier
+SAME_SPECIES_ZONE = 2.1  # width of the same-species zone (ranks are 1 apart), wide enough for its header
+SAME_SPECIES_ZONE_PLAIN = 1.5  # same, in panels without zone headers (the _ALL figure)
+ZONE_FILL = "#f3f4f6"    # background of the same-species zone
 SEED = 0
 LETTER_SPACE = 3.5      # mm kept clear at the left of every panel for its letter
 SHORT_YLABEL_BELOW = 45  # mm: rows lower than this label distances |log2 FC|, clear of the panel letter
@@ -156,7 +159,17 @@ def paired_annotations():
 
 
 def metrics(annotation_ids):
-    """METRICS of each annotation (rows: annotation_id); NaN when missing or not positive."""
+    """METRICS of each annotation (rows: annotation_id); NaN when missing or not positive.
+
+    Each metric is one Annotrieve field of features_statistics:
+        coding_gene_count     gene_category_stats.coding.total_count
+        coding_gene_length    gene_category_stats.coding.length_stats.mean
+        mrna_count            transcript_type_stats.mRNA.total_count
+        mrna_spliced_length   transcript_type_stats.mRNA.exon_stats.concatenated_length.mean
+        exon_count            transcript_type_stats.mRNA.exon_stats.total_count (the exons of all mRNAs;
+                              coding genes carry no exon statistics)
+        mrna_exon_length      transcript_type_stats.mRNA.exon_stats.length.mean
+    """
     stats = utils.load("annotation_features_statistics")
     stats = stats[stats["annotation_id"].isin(annotation_ids)]
 
@@ -167,21 +180,14 @@ def metrics(annotation_ids):
         return rows.drop(columns=["level", "name"]).apply(pd.to_numeric, errors="coerce").reindex(annotation_ids)
 
     gene, mrna = table("gene_category", "coding"), table("transcript_type", "mRNA")
-    n_mrna = mrna["total_count"]
     df = pd.DataFrame({
         "coding_gene_count": gene["total_count"],
         "coding_gene_length": gene["length_stats.mean"],
-        "mrna_count": n_mrna,
-        "mrna_per_gene": n_mrna / mrna["associated_genes.total_count"],
-        "mrna_length": mrna["length_stats.mean"],
-        "exons_per_mrna": mrna["exon_stats.total_count"] / n_mrna,
-        "mrna_exon_length": mrna["exon_stats.length.mean"],
+        "mrna_count": mrna["total_count"],
         "mrna_spliced_length": mrna["exon_stats.concatenated_length.mean"],
-        "cds_per_mrna": mrna["cds_stats.total_count"] / n_mrna,
-        "cds_segment_length": mrna["cds_stats.length.mean"],
-        "cds_concat_length": mrna["cds_stats.concatenated_length.mean"],
+        "exon_count": mrna["exon_stats.total_count"],
+        "mrna_exon_length": mrna["exon_stats.length.mean"],
     })
-    df["utr_length"] = df["mrna_spliced_length"] - df["cds_concat_length"]
     return df[list(METRICS)].where(df > 0)
 
 
@@ -284,11 +290,12 @@ def short_count(n):
 def log_axis(axis, low, high):
     """Log axis with plain tick labels: 1-2-5 steps, or powers of 10 over a wide range.
 
-    Thousands are separated (5,000), and written as 20k from 10,000 up.
+    Thousands are separated (5,000), and written as 20k from 10,000 up and as 2M from 1,000,000 up.
     """
     subs = (1, 2, 5) if np.log10(high / low) <= LOG_125_DECADES else (1,)
     axis.set_major_locator(ticker.LogLocator(base=10, subs=subs))
-    axis.set_major_formatter(lambda v, _: f"{v / 1000:g}k" if v >= 10_000
+    axis.set_major_formatter(lambda v, _: f"{v / 1_000_000:g}M" if v >= 1_000_000
+                             else f"{v / 1000:g}k" if v >= 10_000
                              else f"{v:,.0f}" if v >= 1 else f"{v:g}")
     axis.set_minor_formatter(ticker.NullFormatter())
 
@@ -331,30 +338,51 @@ def box_panel(subfig, metric, summary, jitter):
 
 
 def boxes(ax, data, positions, color):
-    """Small filled boxplots of ``data`` (one array per position) in ``color``, without outliers."""
+    """Small filled boxplots of ``data`` (one array per position) in ``color``: whiskers to 1.5 IQR,
+    capped, and the outliers beyond them as small translucent points."""
     line = {"color": color, "linewidth": 0.6}
-    ax.boxplot(data, positions=positions, widths=BOX_WIDTH, showfliers=False, showcaps=False,
-               patch_artist=True, manage_ticks=False,
-               boxprops={"facecolor": to_rgba(color, BOX_FILL_ALPHA), "edgecolor": color, "linewidth": 0.6},
-               whiskerprops=line, medianprops={"color": utils.INK, "linewidth": 0.8})
+    artists = ax.boxplot(data, positions=positions, widths=BOX_WIDTH, whis=1.5, showfliers=True,
+                         showcaps=True, patch_artist=True, manage_ticks=False,
+                         boxprops={"facecolor": to_rgba(color, BOX_FILL_ALPHA), "edgecolor": color,
+                                   "linewidth": 0.6},
+                         whiskerprops=line, capprops=line, capwidths=BOX_WIDTH * 0.6,
+                         medianprops={"color": utils.INK, "linewidth": 0.8},
+                         flierprops={"marker": "o", "markersize": FLIER_SIZE, "markerfacecolor": color,
+                                     "markeredgewidth": 0, "alpha": 0.35})
+    for flier in artists["fliers"]:
+        flier.set_rasterized(True)  # tens of thousands of points in the coarse ranks
 
 
 def distance_panel(subfig, summary, short_label, title=None):
-    """Same species (pipeline effect), then the three distances at each closest shared rank."""
+    """Two zones: the same species under two pipelines (one grey box, shaded zone), then different
+    species under one pipeline (EGAP, Genebuild) at each closest shared rank.
+
+    The zones are headed by what they compare when the panel has a ``title`` (the _ALL figure has
+    neither: its panels are too narrow).
+    """
     ax = subfig.add_subplot()
+    zone = SAME_SPECIES_ZONE if title else SAME_SPECIES_ZONE_PLAIN
+    positions = zone + 0.5 + np.arange(len(RELATIONSHIPS))
+    end = positions[-1] + 0.5
     if title:
-        ax.set_title(title)
-    boxes(ax, [summary["effect_values"]], [0], SERIES["different"][1])
-    positions = np.arange(1, len(RELATIONSHIPS) + 1)
-    for k, (key, (_, color)) in enumerate(SERIES.items()):
-        boxes(ax, summary["distances"][key], positions + (k - 1) * OFFSET, color)
-    ax.axvline(0.5, color=utils.GRID, linewidth=0.6, zorder=0)  # same species | between species
+        ax.set_title(title, pad=20)  # pt: above the zone headers
+        for x, text in ((zone / 2, "Same species,\ndifferent pipelines"),
+                        ((zone + end) / 2, "Different species,\nsame pipeline")):
+            ax.annotate(text, (x, 1), xycoords=("data", "axes fraction"), xytext=(0, 3),
+                        textcoords="offset points", ha="center", va="bottom",
+                        fontsize=utils.SMALL_FONT_SIZE, annotation_clip=False)
+    ax.axvspan(0, zone, facecolor=ZONE_FILL, edgecolor="none", zorder=0)
+    boxes(ax, [summary["effect_values"]], [zone / 2], SERIES["different"][1])
+    for side, (key, (_, color)) in zip((-1, 1), PIPELINES.items()):
+        boxes(ax, summary["distances"][key], positions + side * OFFSET, color)
+    ax.plot([zone / 2, end], [summary["effect"]["median"]] * 2, color=utils.INK, linewidth=0.5,
+            linestyle=(0, (4, 3)), zorder=1)
     labels = [f"species ({summary['effect']['n']})"] + [
         f"{r} ({short_count(c)})" for r, c in zip(RELATIONSHIPS, summary["n_pairs"])]
-    ax.set_xticks(np.arange(len(labels)), labels, rotation=35, ha="right", rotation_mode="anchor")
-    ax.set_xlim(-0.5, len(labels) - 0.5)
+    ax.set_xticks([zone / 2, *positions], labels, rotation=35, ha="right", rotation_mode="anchor")
+    ax.set_xlim(0, end)
     ax.set_ylim(bottom=0)
-    ax.set_xlabel("Closest shared rank (pairs)")
+    ax.set_xlabel("Closest shared rank (pairs)", x=(zone + end) / 2 / end if title else 0.5)
     ax.set_ylabel(r"|log$_2$ FC|" if short_label else r"|log$_2$ fold change|")
     utils.ygrid(ax)
     return ax
@@ -362,9 +390,9 @@ def distance_panel(subfig, summary, short_label, title=None):
 
 def add_legend(target, ncol):
     """The legend, centred in ``target`` (a figure or subfigure), in ``ncol`` columns."""
-    handles = [Patch(facecolor=to_rgba(SERIES[key][1], BOX_FILL_ALPHA), edgecolor=SERIES[key][1],
-                     linewidth=0.6) for key in LEGEND]
-    return target.legend(handles, [SERIES[key][0] for key in LEGEND], loc="center", ncol=ncol,
+    handles = [Patch(facecolor=to_rgba(color, BOX_FILL_ALPHA), edgecolor=color, linewidth=0.6)
+               for _, color in LEGEND.values()]
+    return target.legend(handles, [label for label, _ in LEGEND.values()], loc="center", ncol=ncol,
                          frameon=False, handlelength=2, columnspacing=1.5, borderaxespad=0)
 
 
@@ -383,7 +411,9 @@ def legend_strip(fig, pad_mm=1.0):
 
 
 def main_figure(summaries, width, height):
-    """A: values of every metric on a grid; B, C: distances of coding genes and mean exon length."""
+    """A: values of every metric on a grid; B, C: distances of coding genes and mean exon length.
+
+    The bottom x axis of A is level with that of C."""
     fig = cns.figure(width=width, height=height, unit="mm")
     legend_height, ncol = legend_strip(fig)
     legend, body = utils.panels(fig, [legend_height, height - legend_height - utils.PANEL_GAP], vertical=True)
@@ -407,10 +437,11 @@ def main_figure(summaries, width, height):
     for letter, panel, metric in zip("BC", utils.panels(right, [1] * len(MAIN_METRICS), vertical=True),
                                      MAIN_METRICS):
         title = METRICS[metric].removesuffix(" (bp)")
-        utils.fit_subfigure(fig, panel, lambda sf: distance_panel(sf, summaries[metric],
-                                                                  right_height < SHORT_YLABEL_BELOW, title),
-                            left_pad_mm=LETTER_SPACE)
+        ax = utils.fit_subfigure(fig, panel, lambda sf: distance_panel(sf, summaries[metric],
+                                                                       right_height < SHORT_YLABEL_BELOW, title),
+                                 left_pad_mm=LETTER_SPACE)
         utils.panel_label(panel, letter)
+    utils.raise_grid(grid, ax)
     return fig
 
 

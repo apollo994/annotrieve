@@ -248,6 +248,23 @@ def align_grid(axes):
             ax.set_position(box.transformed(ax.get_figure().transSubfigure.inverted()))
 
 
+def raise_grid(axes, reference):
+    """Bring the bottom row of a grid (see ``align_grid``) level with the bottom of ``reference``.
+
+    The top of the grid stays in place and every row gives up the same height, so the space between
+    rows (tick labels, titles) is unchanged.
+    """
+    def display(ax):
+        return ax.get_position().transformed(ax.get_figure().transSubfigure)
+
+    step = (display(reference).y0 - display(axes[-1][0]).y0) / len(axes)
+    for r, row in enumerate(axes):
+        for ax in row:
+            box = display(ax)
+            box = Bbox.from_extents(box.x0, box.y0 + (r + 1) * step, box.x1, box.y1 + r * step)
+            ax.set_position(box.transformed(ax.get_figure().transSubfigure.inverted()))
+
+
 # --- scripts --------------------------------------------------------------------------------------
 
 def cli(doc, width=WIDTH, height=HEIGHT, add_arguments=None):

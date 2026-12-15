@@ -1,0 +1,11 @@
+lineage	annotations	with_mrna	with_trna	RefSeq only	RefSeq + Ensembl	Ensembl only	GenBank	Community registry
+Mammalia	2156	2149	597	161	367	39	30	0
+Aves	1673	1672	266	123	95	31	17	0
+Actinopteri	1126	1120	569	159	281	83	46	0
+Insecta	2519	2511	1515	273	222	969	51	0
+Arachnida	138	129	90	25	21	27	17	0
+Mollusca	294	290	260	9	80	164	7	0
+Cnidaria	153	153	108	15	31	57	5	0
+Magnoliopsida	1436	1412	623	164	99	270	90	0
+Ascomycota	5507	5325	3800	252	323	143	3082	0
+Basidiomycota	1378	1287	907	42	112	135	618	0
