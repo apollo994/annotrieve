@@ -106,7 +106,7 @@ COLUMNS = [
                 "genome.crg.es/annotrieve"),
      "cli": Box("client", "annocli (CLI)",
                 [("text", "Command-line client: download, summary, stats, alias")],
-                "github.com/apollo994/annocli")},
+                "github.com/guigolab/annocli")},
 ]
 # (from, to): horizontal, at the height of the centre of the smaller box
 ARROWS = [("sources", "processing"), ("busco", "processing"), ("processing", "repository"),
