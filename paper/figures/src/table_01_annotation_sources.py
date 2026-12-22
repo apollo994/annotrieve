@@ -1,11 +1,11 @@
 """Table 1: annotations, assemblies and species in Annotrieve by source.
 
-Data (datafreeze): annotations.csv, ncbi_genbank_assemblies.csv and taxons.csv.
+Data (datafreeze): annotations.csv, assemblies.csv, ncbi_genbank_assemblies.csv and taxons.csv.
 
 Counting follows figures 1 and 2:
 - Annotations: one per annotation record.
-- Assemblies: distinct accessions without the GCA_/GCF_ prefix or the version (utils.accession_key),
-  so the GenBank and RefSeq copies of an assembly, and its versions, count once.
+- Assemblies: distinct GenBank accessions (utils.genbank_accession), so the GenBank and RefSeq
+  copies of an assembly count once, and its versions separately.
 - Species: the species NCBI assigns to the assembly (ncbi_genbank_assemblies.species_taxid, which
   merges subspecies, strains, breeds and cultivars into their species), as in figure 1. Assemblies
   missing from NCBI's current GenBank list take the species from the Annotrieve taxonomy: the
@@ -39,7 +39,7 @@ ALL = "All sources"
 
 def load():
     annotations = utils.load("annotations", ["annotation_id", "assembly_accession", "taxid", SOURCE])
-    annotations["assembly"] = utils.accession_key(annotations["assembly_accession"])
+    annotations["assembly"] = utils.genbank_accession(annotations["assembly_accession"])
     annotations["species"] = utils.species_taxids(annotations)
     return annotations
 

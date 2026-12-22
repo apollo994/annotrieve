@@ -1,16 +1,16 @@
 """Overlap of the assemblies annotated by each Annotrieve source, and annotations per source over time.
 
 Data (datafreeze): annotations.csv, with the source database, release date and assembly accession
-of every annotation. One colour per source in both panels.
+of every annotation, and assemblies.csv, with the GenBank/RefSeq accession pairs. One colour per
+source in both panels.
 
 A: cumulative number of annotations per source, by release year of their source file, with a
    dashed total line. Years before 2010 form the starting baseline. The legend gives each
    source's total annotations.
 B: UpSet plot of the assemblies annotated by each source. An assembly is assigned to the sources
-   that provide at least one annotation for it, and identified by its accession without the
-   GCA_/GCF_ prefix or the version (utils.accession_key, as in figure 1 and table 1): the
-   GenBank (GCA_) and RefSeq (GCF_) copies of an assembly, and its versions, count once. Bars show how many
-   assemblies are annotated by exactly each combination of sources. The totals x label starts at
+   that provide at least one annotation for it, and identified by its GenBank
+   accession (utils.genbank_accession, as in table 1): the GenBank (GCA_) and RefSeq (GCF_) copies
+   of an assembly count once, and its versions separately. Bars show how many assemblies are annotated by exactly each combination of sources. The totals x label starts at
    the end of the longest totals bar and runs under the source labels.
 
 Each panel takes half of the width, with a default height 30% lower than half the width. Both panels are fitted to
@@ -45,7 +45,7 @@ def load():
     return annotations.assign(
         source=annotations["source_file_info.database"].map(lambda db: utils.SOURCES[db][0]),
         year=utils.year(annotations["source_file_info.release_date"]),
-        assembly=utils.accession_key(annotations["assembly_accession"]))
+        assembly=utils.genbank_accession(annotations["assembly_accession"]))
 
 
 # --- panel A: annotations per source over time ----------------------------------------------------
@@ -85,7 +85,8 @@ def source_sets(annotations):
     for label, assemblies in sets.items():
         print(f"{label}: {len(assemblies):,} assemblies")
     per_assembly = annotations.groupby("assembly")["source"].nunique()
-    print(f"{len(per_assembly):,} assemblies, {(per_assembly > 1).sum():,} annotated by more than one source")
+    print(f"{len(per_assembly):,} assemblies, {(per_assembly > 1).sum():,} annotated by more than one source, "
+          f"{(per_assembly == len(sets)).sum():,} by all {len(sets)}")
     return sets
 
 

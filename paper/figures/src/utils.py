@@ -86,12 +86,23 @@ def assembly_key(accessions):
 def accession_key(accessions):
     """``GCA_000001405.29`` -> ``000001405``: as ``assembly_key``, but versions are merged too.
 
-    This is how the paper identifies an assembly everywhere (figures 1-2, table 1). The GCA_ and
-    GCF_ copies of an assembly share their accession number but not always their version
-    (GRCh38.p14 is GCA_000001405.29 and GCF_000001405.40), so only this key pairs them reliably;
-    in the datafreeze it agrees with NCBI's paired_assembly_accession for every paired assembly.
+    Matches annotations to NCBI's current assembly list whatever their version (figure 1, species).
+    To count assemblies with their versions kept apart, use ``genbank_accession``.
     """
     return assembly_key(accessions).str.split(".").str[0]
+
+
+def genbank_accession(accessions):
+    """``GCF_000001405.40`` -> ``GCA_000001405.29``: the GenBank accession NCBI pairs with each RefSeq one.
+
+    This is how figure 2 and table 1 count assemblies: the GCA_ and GCF_ copies of an assembly count
+    once, its versions separately. The copies can have different version numbers, so the pairs come
+    from assemblies.csv, not from the accession. GCA_ and unpaired GCF_ accessions are kept.
+    """
+    assemblies = load("assemblies", ["assembly_accession", "paired_assembly_accession"])
+    refseq = assemblies[assemblies["assembly_accession"].str.startswith("GCF_")]
+    pairs = refseq.set_index("assembly_accession")["paired_assembly_accession"]
+    return accessions.map(pairs).fillna(accessions)
 
 
 def species_from_taxonomy(taxids):
